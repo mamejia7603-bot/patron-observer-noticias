@@ -1,0 +1,74 @@
+@startuml diagrama_clases
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #0098CD
+  ArrowColor #333333
+  HeaderBackgroundColor #E6F4F9
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #999999
+}
+hide empty members
+
+
+class Reportero {
+  + nombre : str
+  - central : CentralNoticias
+  + reportar(titular : str) : Noticia
+}
+
+abstract class Sujeto <<interface Subject>> {
+  - observadores : list[Observador]
+  + agregar_observador(o : Observador)
+  + eliminar_observador(o : Observador)
+  + notificar_observadores(n : Noticia)
+}
+
+class CentralNoticias <<ConcreteSubject>> {
+  - ultima_noticia : Noticia
+  - historial : list[Noticia]
+  + publicar(n : Noticia)
+}
+
+interface Observador <<interface Observer>> {
+  + {abstract} actualizar(s : Sujeto, n : Noticia)
+}
+
+abstract class SuscriptorBase {
+  + prefijo : str
+  + recibidas : list[Noticia]
+  + actualizar(s : Sujeto, n : Noticia)
+  + formatear(n : Noticia) : str
+}
+
+class PaginaWeb <<ConcreteObserver>> {
+  prefijo = "Web"
+}
+class CanalTV <<ConcreteObserver>> {
+  prefijo = "TV"
+}
+class AppMovil <<ConcreteObserver>> {
+  prefijo = "App"
+}
+
+class Noticia <<dataclass, inmutable>> {
+  + reportero : str
+  + titular : str
+  + fecha : datetime
+}
+
+Reportero "4" --> "1" CentralNoticias : envía noticias >
+Sujeto <|-- CentralNoticias
+Sujeto o--> "0..*" Observador : notifica >
+Observador <|.. SuscriptorBase
+SuscriptorBase <|-- PaginaWeb
+SuscriptorBase <|-- CanalTV
+SuscriptorBase <|-- AppMovil
+CentralNoticias ..> Noticia : almacena >
+Reportero ..> Noticia : <<create>>
+@enduml

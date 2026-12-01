@@ -1,0 +1,34 @@
+@startuml diagrama_secuencia
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequence {
+  ParticipantBorderColor #0098CD
+  ParticipantBackgroundColor #E6F4F9
+  LifeLineBorderColor #999999
+  ArrowColor #333333
+}
+hide footbox
+actor Usuario
+participant "r1 : Reportero\n«Reportero 1»" as R
+participant "central :\nCentralNoticias" as C
+participant "web :\nPaginaWeb" as W
+participant "tv :\nCanalTV" as T
+participant "app :\nAppMovil" as A
+
+Usuario -> R : "1 La bolsa ha caído"
+activate R
+R -> C : publicar(noticia)
+activate C
+C -> C : notificar_observadores(noticia)
+loop para cada observador suscrito
+  C -> W : actualizar(central, noticia)
+  W --> Usuario : "Web – La bolsa ha caído"
+  C -> T : actualizar(central, noticia)
+  T --> Usuario : "TV – La bolsa ha caído"
+  C -> A : actualizar(central, noticia)
+  A --> Usuario : "App – La bolsa ha caído"
+end
+deactivate C
+deactivate R
+@enduml
